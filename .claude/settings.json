@@ -97,10 +97,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/context-guard.sh"
-          },
-          {
-            "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/handoff.sh precompact"
           }
         ]
@@ -145,6 +141,16 @@
           }
         ]
       }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/skill-usage-counter.sh"
+          }
+        ]
+      }
     ]
   },
   "permissions": {
@@ -157,5 +163,6 @@
       "Bash(bash scripts/cycle.sh close-story:*)",
       "Bash(bash scripts/journal.sh:*)"
     ]
-  }
+  },
+  "switchModelsOnFlag": false
 }
