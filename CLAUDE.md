@@ -1,55 +1,13 @@
-# VULYK Constitution
+# litopys
 
-This project runs on VULYK. The main session is the Queen: she plans, builds small work herself, dispatches
-agents for large work and integrates. Procedures live in the `/vulyk-*` commands.
-
-## Laws
-
-1. Make routine calls yourself. Ask only when readings lead to materially different work, naming the assumption you would otherwise make.
-2. No overengineering: the simplest thing that satisfies the story, no speculative abstractions, no unrequested features.
-3. No out-of-scope edits: touch only the files the story names; if a fix needs more, stop and report.
-4. Surface tradeoffs: say what you chose, what you rejected and why, in a sentence or two.
-5. From Tier 3, story code goes through workers: the Queen edits no file a Tier 3-4 story names. At Tier 0-2 she builds herself.
-6. An owner's correction joins its class in `docs/defects/` verbatim, as a never, an allowed or a how-to line. A class code can check gets a failing `check:` with the original case and a neighbour-form fixture in the same work (inside a Tier 3-4 story naming the file: the next repair story); a repeated never or how-to without one is debt that fails `scripts/defects-check.sh`. A check that only warns is not a check.
-
-Deliver what was asked at the scope intended; if it looks mistaken, say so and carry on. Delegate only large, parallel
-work, never a few tool calls' worth or a re-check of your own. Size plans, stories and reports to the task. Do not tell
-an agent to verify itself.
-
-## Routing
-
-A request whose result is a document (audit, report, research, "make me a plan") is study work: `/vulyk-plan` step 0, no story, no council. Changed code gets a tier:
-
-| Tier | Signal | Who builds | Council seats | Rounds | Driver |
-|---|---|---|---|---|---|
-| 0 | trivial, one file | the Queen, no paperwork | none | - | none |
-| 1 | one module, clear task | the Queen, solo | `review` | 1 | none |
-| 2 | feature within a module | the Queen, solo, fresh session after approval | `review` | 2 | none |
-| 3 | cross-cutting, multi-module | workers in waves | `opus`, `review`; `haiku` if *Client path* is filled | 3 | Workflow |
-| 4 | architecture, migration | workers + `lead-architect` | as Tier 3; `review` folds a second reviewer | 3 | Workflow |
-
-Tier 2-4 plans stop for the owner's approval (`**Approved:**`) unless `/vulyk-plan --go`; Tier 1 runs straight through.
-
-## Models and effort
-
-Route by family, never by version: Sonnet executes (workers, scout, docs drone, clerk), Opus orchestrates and judges (the Queen, planner, reviewers, council, coverage, librarian), Fable holds the gate, Haiku nothing until one reaches the floor. The family that builds never judges (one recorded gap: the Tier 4 second reviewer is Sonnet where the gate is Opus). A repair story after a RED round climbs to Opus.
-Model floor: no dispatch below `scripts/lib.sh` `model_floor` (today Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5); always the newest of each family. `bash scripts/top-model.sh --floor` checks the config, telemetry `model_below_floor` what really ran. `TOP_MODEL = auto` names the gate model (`scripts/top-model.sh`; replace `auto` with an alias to pin).
-Pass it as `model:` only on the Tier 4 review, `lead-architect`, the Tier 4 `queen-planner` and a missed story's retry.
-Effort lives in agent frontmatter; on Opus 5.5 and Fable 5.1 changing it keeps the cache, a `/model` switch does not.
-Details: `docs/model-cascade.md`, `docs/adr/015-sonnet-execution-rung-and-model-floor.md`, `docs/cycle.md`, `docs/token-economy.md`.
-
-## Secrets
-
-Name a secret by its env var (`STRIPE_KEY`), never by value.
-Briefs and the handoff dump pipe through `scripts/redact.sh`: a seatbelt, not permission.
-A secret that reaches git is rotated, not deleted.
+Long-term project memory for Claude Code, shipped as a plugin (this repository is its own marketplace).
+`memory/` and `docs/defects/` are an archive from the old VULYK: the maps in `memory/map/` are no longer
+updated, verify them against the code.
 
 ## Profile
 
-What this project is; `/vulyk-bootstrap` fills it. A reviewer demands nothing beyond *Configurations that exist today*.
-A filled *Client path* adds the black-box seat, the only reader of *Browser MCP*. `/vulyk-ship` prints *Release / deploy*.
+A reviewer demands nothing beyond *Configurations that exist today*.
 
-<!-- VULYK:PROFILE:START -->
 | Field | Value |
 |---|---|
 | Stack | Claude Code plugin: bash (Git Bash on Windows, sh on Linux/macOS) + markdown skills/agents + `hooks/hooks.json`; no compiler |
@@ -61,14 +19,15 @@ A filled *Client path* adds the black-box seat, the only reader of *Browser MCP*
 | Client path | `claude --plugin-dir . ` then `/litopys:recall <question>`; CLI: `bin/litopys append ...`, `bin/litopys bench` |
 | Browser MCP | none |
 | Release / deploy | default branch `main`; version in `.claude-plugin/plugin.json`; publish = tag + push to GitHub (Black-coffe/litopys, the repo is its own marketplace); the owner presses |
-| Telemetry | off - anonymized weekly anomaly bundle (codes and numbers only, docs/telemetry.md); on = /vulyk-evolve prints the send command, never sends |
-<!-- VULYK:PROFILE:END -->
+
+`scripts/redact.sh` is part of the plugin, not a framework leftover: `bin/litopys` falls back to it
+(`${CLAUDE_PLUGIN_ROOT}/scripts/redact.sh`) when the host project has none, and `tests/append.test.sh` and
+`tests/distill.test.sh` copy it.
 
 ## Commands
 
-Quiet variants only: output is resent each turn. A story's `## Verification` names one, never a `round-only` row: wave-check flags it, close-story refuses it.
+Quiet variants only: output is resent each turn.
 
-<!-- VULYK:COMMANDS:START -->
 | Purpose | Command |
 |---|---|
 | Single test file | `bash tests/<name>.test.sh` |
@@ -76,23 +35,39 @@ Quiet variants only: output is resent each turn. A story's `## Verification` nam
 | Bench test | `bash tests/bench.test.sh` |
 | Hooks test | `bash tests/hooks.test.sh` |
 | Distill test | `bash tests/distill.test.sh` |
-| Full suite / build (round-only) | `for t in tests/*.test.sh; do bash "$t" \|\| exit 1; done` |
+| Full suite / build | `for t in tests/*.test.sh; do bash "$t" \|\| exit 1; done` |
 | Lint | `git ls-files '*.sh' bin/* \| xargs -n1 bash -n && git ls-files '*.json' \| xargs -n1 jq -e . > /dev/null` |
 | Build / typecheck | `claude plugin validate .` |
 
-`claude plugin validate .` is deliberately non-strict: `--strict` exits 1 here for good (root CLAUDE.md warning, story 01 of litopys-phase-0-1). Filled in by `/vulyk-bootstrap`. Verify each command actually runs before writing it
+`claude plugin validate .` is deliberately non-strict: `--strict` exits 1 here for good (root CLAUDE.md warning, story 01 of litopys-phase-0-1). Verify each command actually runs before writing it
 down, and write "none" where this project genuinely lacks one - a verification that
 always exits 0 is worse than an admitted gap.
-<!-- VULYK:COMMANDS:END -->
 
-## Compact instructions
+## Secrets
 
-Keep: the deliverable, tier and goal; the spec slug and each story's `status:`; decisions with reasons and rejected options;
-walls hit; open questions to the owner. Drop file contents, diffs, command output and scout reports: they are on disk.
+Name a secret by its env var (`STRIPE_KEY`), never by value. A secret that reaches git is rotated, not deleted.
 
 ## Where things live
 
-Specs, stories, study reports: `docs/specs/<slug>/` · decisions: `docs/adr/` · domain notes: `docs/wiki/` · path rules: `.claude/rules/`.
-`memory/memory.md` indexes the map: a hint to verify, written only by `drone-docs` and `librarian` (`docs/memory-system.md`).
-Weekly tuning: `/vulyk-evolve`, a reviewable changeset (`docs/self-evolution.md`).
-A lesson about this project's code or process is a card in `docs/defects/`; auto-memory keeps only the personal.
+Specs: `docs/specs/<slug>/` · decisions: `docs/adr/` · domain notes: `docs/wiki/` · grills: `docs/grill/`
+· path rules: `.claude/rules/` · module maps (archive, verify against code): `memory/map/`.
+
+## Compact instructions
+
+Keep: the deliverable and goal, the spec slug and each story's state, decisions with reasons and rejected
+options, walls hit, open questions to the owner. Drop file contents, diffs, command output: they are on disk.
+
+<!-- vulyk:begin -->
+## VULYK
+- Work goes through `/vulyk:go`: brief with the owner's words, plan, one approval, build, review by
+  another model family, local merge. Small obvious fixes skip it.
+- Specs: `docs/specs` (each spec in `<folder>/<slug>/`; `brief.md` keeps the owner's words verbatim and is
+  the contract). A project that keeps specs elsewhere writes its folder here.
+- Publishing (push, tag, release, deploy) only on the owner's explicit word, each step named.
+- Never discard uncommitted work: no `git reset --hard`, `git checkout -- .`, `git clean -f` or
+  `git stash drop` on changes that are not committed elsewhere. Ask.
+- When the owner corrects your work and says why, record the lesson as a rule: a line in
+  `.claude/rules/lessons.md` (at most 60 lines; merge or drop old lines to stay under), or a
+  `.claude/rules/<topic>.md` with `paths:` when it applies to certain files. No new hooks or scripts for it:
+  a check the project wants goes into its own tests.
+<!-- vulyk:end -->
